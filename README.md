@@ -54,3 +54,8 @@ flowchart LR
 ## Data boundaries
 
 The application uses only the two supplied Excel datasets in `data/sports/`. It does not browse the web or rely on external sports facts. Groq is used only to route a question and synthesize an answer from retrieved evidence.
+
+
+## Video demo google drive link
+
+https://drive.google.com/file/d/1xYbdZJTMuA6rBXW4tCNmsfXAqFcsQ3S4/view?usp=sharing
