@@ -1,0 +1,11 @@
+# PS-7 Sports Intelligence Agent
+# Python 3.11 recommended by the workshop.
+fastapi>=0.109,<1
+uvicorn[standard]>=0.27,<1
+groq>=0.9
+sentence-transformers>=2.7
+qdrant-client>=1.8
+rank-bm25>=0.2.2
+pandas>=2.1
+openpyxl>=3.1
+python-dotenv>=1.0

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A grounded agentic RAG demo over supplied cricket and Indian Olympics datasets.">
+  <title>SportScout — Agentic RAG</title>
+  <style>
+    :root { --ink:#14201d; --muted:#63716b; --paper:#f7f6ef; --panel:#ffffff; --line:#d9ddd2; --moss:#1b3029; --acid:#c7ff1a; --pink:#f4a8dc; --shadow:0 18px 50px rgba(20,32,29,.12); --orange:#ffbe62; }
+    html[data-theme="dark"] { --ink:#f1f5ea; --muted:#b4beb5; --paper:#101a17; --panel:#17231f; --line:#31433c; --moss:#d9eadb; --acid:#c7ff1a; --pink:#f3a6d8; --shadow:0 18px 50px rgba(0,0,0,.28); }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    button,input { font:inherit; }
+    a { color:inherit; }
+    button { color:inherit; }
+    .shell { max-width:1180px; margin:auto; padding:0 24px; }
+    .skip { position:absolute; left:-999px; top:auto; }
+    .skip:focus { left:16px; top:16px; z-index:20; background:var(--acid); color:#102017; padding:10px 14px; border-radius:8px; }
+    .nav { display:flex; align-items:center; justify-content:space-between; min-height:82px; border-bottom:1px solid var(--line); gap:16px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:-.04em; text-decoration:none; font-size:20px; }
+    .mark { width:30px; height:30px; display:grid; place-items:center; background:var(--acid); color:#173129; border:2px solid var(--ink); box-shadow:4px 4px 0 var(--pink); font-size:16px; }
+    .nav-actions { display:flex; gap:10px; align-items:center; }
+    .theme { width:42px; height:42px; border:1px solid var(--line); border-radius:50%; background:transparent; color:var(--ink); cursor:pointer; }
+    .hero { display:grid; grid-template-columns:1.05fr .95fr; gap:52px; padding:68px 0 78px; align-items:center; }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; padding:7px 10px; background:var(--pink); color:#251420; border:1px solid #251420; font-weight:800; font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
+    .pulse { width:8px; height:8px; border-radius:50%; background:#d7ff47; box-shadow:0 0 0 4px rgba(215,255,71,.35); animation:pulse 2.2s ease-in-out infinite; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { font-size:clamp(42px,5.6vw,76px); line-height:.98; letter-spacing:-.075em; margin:20px 0 22px; max-width:720px; }
+    h2 { font-size:clamp(31px,4vw,52px); line-height:1; letter-spacing:-.06em; margin-bottom:18px; }
+    h3 { font-size:20px; line-height:1.15; letter-spacing:-.035em; margin-bottom:8px; }
+    .lede { max-width:590px; font-size:19px; color:var(--muted); }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin:30px 0 20px; }
+    .button { display:inline-flex; justify-content:center; align-items:center; min-height:52px; padding:12px 19px; border:2px solid var(--ink); font-weight:800; text-decoration:none; cursor:pointer; transition:transform .2s,box-shadow .2s; }
+    .button:hover { transform:translate(-3px,-3px); box-shadow:5px 5px 0 var(--pink); }
+    .button:focus-visible,.theme:focus-visible,.question-input:focus-visible { outline:3px solid var(--acid); outline-offset:3px; }
+    .buy { background:var(--acid); color:#14201d; }
+    .secondary { background:var(--panel); }
+    .micro { color:var(--muted); font-size:14px; }
+    .agent-art { min-height:462px; overflow:hidden; position:relative; border:1px solid var(--ink); background:var(--moss); box-shadow:13px 13px 0 var(--acid); color:#f5f9ed; }
+    .agent-grid { position:absolute; inset:0; opacity:.18; background-image:linear-gradient(rgba(255,255,255,.7) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.7) 1px,transparent 1px); background-size:38px 38px; }
+    .agent-head { position:relative; z-index:2; padding:23px 24px; display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.3); font-weight:800; font-size:14px; }
+    .agent-head span { color:var(--acid); }
+    .orbit { position:absolute; width:300px; height:300px; border:1px dashed rgba(199,255,26,.6); border-radius:50%; left:50%; top:51%; transform:translate(-50%,-50%); animation:spin 24s linear infinite; }
+    .orbit:before,.orbit:after { content:""; position:absolute; width:20px; height:20px; border:2px solid #15251f; background:var(--pink); border-radius:50%; }
+    .orbit:before { top:22px; left:43px; } .orbit:after { right:20px; bottom:50px; background:var(--acid); }
+    .agent-core { position:absolute; z-index:2; left:50%; top:51%; transform:translate(-50%,-50%); width:145px; height:145px; display:grid; place-items:center; text-align:center; border:2px solid var(--ink); border-radius:50%; background:var(--pink); color:#15251f; box-shadow:7px 7px 0 var(--acid); font-weight:900; line-height:1.05; letter-spacing:-.04em; animation:float 4s ease-in-out infinite; }
+    .tool-node { position:absolute; z-index:3; min-width:122px; padding:11px 13px; border:1px solid var(--ink); color:#15251f; background:var(--panel); box-shadow:4px 4px 0 var(--pink); font-size:12px; font-weight:800; line-height:1.15; }
+    .tool-node small { display:block; color:#63716b; margin-top:4px; font-weight:700; font-size:10px; }
+    .tool-node.cricket { left:25px; top:128px; } .tool-node.olympics { right:24px; top:226px; background:var(--orange); } .tool-node.output { left:48px; bottom:30px; background:var(--acid); }
+    .travel-dot { position:absolute; z-index:4; width:12px; height:12px; border-radius:50%; background:var(--acid); box-shadow:0 0 0 5px rgba(199,255,26,.18); animation:journey 6s ease-in-out infinite; }
+    .route-line { position:absolute; height:1px; width:130px; background:rgba(255,255,255,.62); transform-origin:left; }
+    .line-one { top:181px; left:125px; transform:rotate(18deg); } .line-two { top:262px; right:122px; transform:rotate(-157deg); } .line-three { bottom:94px; left:142px; transform:rotate(-26deg); }
+    .scribble { position:absolute; z-index:4; right:-20px; bottom:18px; background:var(--pink); color:#15251f; border:1px solid var(--ink); padding:12px 15px; max-width:190px; font-weight:800; transform:rotate(-4deg); line-height:1.18; }
+    .signal { border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:16px 0; display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .signal div { padding-right:16px; border-right:1px solid var(--line); } .signal div:last-child { border-right:0; }
+    .signal strong { display:block; font-size:15px; } .signal span { color:var(--muted); font-size:13px; }
+    .section { padding:96px 0; } .section.alt { background:var(--moss); color:#f5f9ed; }
+    .section.alt .intro,.section.alt .card p { color:#c6d2c7; }
+    /* The method section sits on a contrast colour, while its cards use the page panel.
+       Give the two layers their own text colours so theme changes cannot wash them out. */
+    .section.alt .step { color:var(--ink); }
+    .section.alt .step h3 { color:var(--ink); }
+    .section.alt .step p { color:var(--muted); }
+    html[data-theme="dark"] .section.alt { color:#14201d; }
+    html[data-theme="dark"] .section.alt .intro { color:#3e5047; }
+    .intro { color:var(--muted); max-width:650px; font-size:18px; }
+    .workbench { margin-top:36px; background:var(--panel); border:1px solid var(--ink); box-shadow:10px 10px 0 var(--pink); padding:25px; }
+    .question-row { display:flex; gap:12px; align-items:stretch; }
+    .question-input { min-width:0; flex:1; border:2px solid var(--ink); background:var(--paper); color:var(--ink); font-size:18px; padding:15px 16px; }
+    .question-input::placeholder { color:var(--muted); }
+    .example-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:15px; }
+    .example { background:transparent; border:1px solid var(--line); padding:7px 10px; cursor:pointer; font-size:13px; font-weight:700; transition:transform .2s,background .2s; }
+    .example:hover { background:var(--acid); transform:translateY(-2px); }
+    .live-strip { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0 0; color:var(--muted); font-size:13px; }
+    .live-strip strong { color:var(--ink); }
+    .loading,.results { margin-top:24px; } .hidden { display:none !important; }
+    .runway { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--line); overflow:hidden; }
+    .run-step { min-height:104px; padding:16px; border-right:1px solid var(--line); color:var(--muted); position:relative; }
+    .run-step:last-child { border-right:0; } .run-step b { display:block; color:var(--ink); font-size:14px; margin-bottom:6px; } .run-step span { font-size:12px; }
+    .run-step.active { background:var(--acid); color:#14201d; } .run-step.active b { color:#14201d; } .run-step.active:after { content:""; position:absolute; right:14px; top:14px; width:9px; height:9px; border-radius:50%; background:var(--pink); animation:pulse 1s infinite; }
+    .run-step.done { background:#eef1e8; } html[data-theme="dark"] .run-step.done { background:#25362f; }
+    .route-summary { margin-top:22px; padding:19px; border:1px solid var(--ink); background:var(--orange); color:#15251f; animation:rise .45s ease both; }
+    .route-summary .route-label { display:inline-block; border:1px solid #15251f; background:var(--pink); padding:4px 8px; margin-bottom:9px; font-size:11px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; }
+    .route-summary p { margin:0; } .route-summary small { display:block; margin-top:10px; font-weight:700; }
+    .answer-box { margin-top:18px; padding:25px; border:1px solid var(--ink); background:var(--panel); box-shadow:7px 7px 0 var(--acid); animation:rise .5s .08s ease both; }
+    .answer-meta { display:flex; justify-content:space-between; gap:15px; color:var(--muted); font-size:12px; font-weight:700; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:17px; }
+    .answer-copy { line-height:1.65; white-space:pre-wrap; }
+    .evidence-title { display:flex; justify-content:space-between; align-items:end; gap:15px; margin:42px 0 14px; } .evidence-title p { margin:0; color:var(--muted); font-size:14px; }
+    .evidence-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+    .evidence-card { border:1px solid var(--line); background:var(--panel); padding:19px; border-top:6px solid var(--acid); animation:rise .45s ease both; }
+    .evidence-card.olympics { border-top-color:var(--pink); } .evidence-card h3 { margin-bottom:12px; }
+    .fact-list { display:grid; gap:7px; margin:0 0 16px; padding:0; list-style:none; font-size:13px; }
+    .fact-list b { color:var(--muted); font-weight:800; } .citation { border-top:1px solid var(--line); padding-top:11px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:11px; color:var(--muted); overflow-wrap:anywhere; }
+    .empty { margin-top:22px; padding:25px; background:var(--pink); border:1px solid var(--ink); color:#251420; font-weight:700; animation:rise .4s ease both; }
+    .workflow { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; margin-top:38px; }
+    .step { border:1px solid var(--line); background:var(--panel); padding:24px; position:relative; min-height:210px; }
+    .step-no { display:inline-grid; place-items:center; width:34px; height:34px; border:1px solid var(--ink); background:var(--pink); color:#21131e; font-size:13px; font-weight:800; margin-bottom:32px; }
+    .step p,.card p { color:var(--muted); margin-bottom:0; }
+    .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-top:35px; }
+    .card { border:1px solid rgba(255,255,255,.3); padding:25px; min-height:158px; } .icon { width:38px; height:38px; margin-bottom:22px; border:1px solid #e7f1e4; display:grid; place-items:center; color:var(--acid); font-weight:900; }
+    .scope { display:grid; grid-template-columns:.82fr 1.18fr; gap:42px; align-items:start; }
+    .checklist { list-style:none; padding:0; margin:30px 0 0; display:grid; gap:0; border-top:1px solid var(--line); }
+    .checklist li { padding:15px 0 15px 30px; border-bottom:1px solid var(--line); position:relative; } .checklist li:before { content:"↗"; position:absolute; left:3px; font-weight:900; color:#5d861b; }
+    .scope-note { background:var(--panel); border:1px solid var(--line); padding:28px; box-shadow:8px 8px 0 var(--pink); } .scope-note strong { display:block; margin-bottom:10px; }
+    .quote { margin-top:42px; padding:32px; border-left:7px solid var(--acid); background:var(--panel); font-size:clamp(22px,2.6vw,32px); line-height:1.2; letter-spacing:-.04em; }
+    .closing { padding:98px 0; text-align:center; background:linear-gradient(135deg,var(--acid) 0 50%,var(--pink) 50%); color:#17261f; } .closing h2 { max-width:760px; margin:0 auto 18px; } .closing p { max-width:600px; margin:0 auto 28px; font-size:18px; } .closing .button { background:#173129; border-color:#173129; color:#f8faef; }
+    footer { padding:25px 0; color:var(--muted); font-size:14px; display:flex; justify-content:space-between; gap:16px; }
+    @keyframes pulse { 50% { transform:scale(1.25); } } @keyframes float { 50% { transform:translate(-50%,-56%); } } @keyframes spin { to { transform:translate(-50%,-50%) rotate(360deg); } } @keyframes journey { 0%,100% { left:21%; top:37%; } 30% { left:50%; top:44%; } 60% { left:73%; top:58%; } 80% { left:46%; top:75%; } } @keyframes rise { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    @media (max-width:800px) { .hero,.scope { grid-template-columns:1fr; gap:32px; } .hero { padding-top:42px; } .agent-art { max-width:620px; } .workflow,.grid,.evidence-grid { grid-template-columns:1fr; } .signal { grid-template-columns:1fr; gap:0; } .signal div { border-right:0; border-bottom:1px solid var(--line); padding:10px 0; } .signal div:last-child { border-bottom:0; } .section { padding:68px 0; } .nav .secondary { display:none; } .runway { grid-template-columns:repeat(2,1fr); } .run-step:nth-child(2) { border-right:0; } .run-step { border-bottom:1px solid var(--line); } .question-row { flex-direction:column; } }
+    @media (max-width:450px) { .shell { padding:0 18px; } h1 { font-size:43px; } .scribble { right:-8px; } .runway { grid-template-columns:1fr; } .run-step { border-right:0; } }
+    @media (prefers-reduced-motion:reduce) { *,html { scroll-behavior:auto; animation:none !important; transition:none !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#ask">Skip to question desk</a>
+  <div class="shell">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true">S</span>SportScout</a>
+      <div class="nav-actions"><button class="theme" type="button" aria-label="Toggle colour theme" aria-pressed="false">◐</button><a class="button secondary" href="#method">See the method</a></div>
+    </nav>
+    <main id="main">
+      <section class="hero" id="top">
+        <div>
+          <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>PS-7 · Agentic RAG</div>
+          <h1>Ask a sport question.<br>Watch the agent find its proof.</h1>
+          <p class="lede">SportScout routes each question to cricket, Olympics, or both—then makes its evidence easy to inspect before it answers.</p>
+          <div class="actions"><a class="button buy" href="#ask">Ask the agent <span aria-hidden="true">→</span></a><a class="button secondary" href="#method">How it works</a></div>
+          <p class="micro">151 supplied source rows · Local Qdrant vectors · Groq-powered routing</p>
+        </div>
+        <div class="agent-art" aria-label="Animated diagram of the agent routing a question to sport data sources">
+          <div class="agent-grid"></div><div class="agent-head"><span>AGENT MAP</span><span>LIVE / LOCAL</span></div><div class="orbit"></div>
+          <div class="route-line line-one"></div><div class="route-line line-two"></div><div class="route-line line-three"></div><div class="travel-dot"></div>
+          <div class="tool-node cricket">CRICKET INDEX<small>129 source cards</small></div><div class="tool-node olympics">OLYMPICS INDEX<small>22 source cards</small></div><div class="tool-node output">CITED ANSWER<small>only from evidence</small></div>
+          <div class="agent-core">ROUTE<br>RETRIEVE<br>REPLY</div><div class="scribble">No mystery answers. Every path leaves a trail.</div>
+        </div>
+      </section>
+      <section class="signal" aria-label="Product summary">
+        <div><strong>Route with intent</strong><span>Cricket, Olympics, both, or no source</span></div><div><strong>Retrieve twice</strong><span>Vector + keyword evidence, fused locally</span></div><div><strong>Show the receipts</strong><span>Exact workbook, sheet and row citations</span></div>
+      </section>
+    </main>
+  </div>
+  <section class="section" id="ask">
+    <div class="shell">
+      <div class="eyebrow">The question desk</div><h2>Give the agent a real sports question.</h2><p class="intro">Try a single-dataset question, a multi-hop comparison, or an unsupported prompt. The agent will show its public workflow either way.</p>
+      <div class="workbench">
+        <form id="question-form"><div class="question-row"><input class="question-input" id="question" aria-label="Your sports question" autocomplete="off" placeholder="Compare Wasim Akram and Neeraj Chopra." required><button class="button buy" id="ask-button" type="submit">Run the route <span aria-hidden="true">→</span></button></div></form>
+        <div class="example-row" aria-label="Example questions"><button class="example" data-question="Who is Waqar Younis and what made him special?">Waqar Younis</button><button class="example" data-question="Tell me about Neeraj Chopra.">Neeraj Chopra</button><button class="example" data-question="Compare Wasim Akram and Neeraj Chopra.">Cross-dataset comparison</button><button class="example" data-question="Compare a Haryana Olympian and a Haryana cricketer.">Unsupported source gap</button><button class="example" data-question="Who won the FIFA World Cup in 2022?">No-source refusal</button></div>
+        <div class="live-strip"><span><strong id="source-count">151</strong> citable source cards ready</span><span id="mode">Local vector store</span></div>
+        <div class="loading hidden" id="loading" aria-live="polite"><div class="runway"><div class="run-step" data-stage="0"><b>01 · Route</b><span>Choose the right data tool.</span></div><div class="run-step" data-stage="1"><b>02 · Plan</b><span>Prepare focused source queries.</span></div><div class="run-step" data-stage="2"><b>03 · Retrieve</b><span>Fuse vector and keyword matches.</span></div><div class="run-step" data-stage="3"><b>04 · Ground</b><span>Answer only from evidence.</span></div></div></div>
+        <div class="results hidden" id="results" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+  <section class="section alt" id="method">
+    <div class="shell"><div class="eyebrow">The agent-to-answer loop</div><h2>More than a chatbot in a nicer coat.</h2><p class="intro">The app implements the required PS-7 technique: query routing, independent retrieval tools, and a grounded multi-hop answer when both sports datasets are needed.</p>
+      <div class="workflow"><article class="step"><span class="step-no">01</span><h3>Route the question</h3><p>Groq chooses the relevant index or indexes. A transparent local safety router keeps the demo usable if no key is configured.</p></article><article class="step"><span class="step-no">02</span><h3>Retrieve the evidence</h3><p>Each Excel row is a local source card. Qdrant semantic search and BM25 keyword search are fused with RRF.</p></article><article class="step"><span class="step-no">03</span><h3>Answer with receipts</h3><p>The agent synthesizes only retrieved evidence and displays a workbook, sheet and row citation for every source card.</p></article></div>
+    </div>
+  </section>
+  <section class="section"><div class="shell scope"><div><div class="eyebrow">The guardrails</div><h2>Built to know when the data cannot help.</h2><p class="intro">A polished demo should show both an intelligent answer and an intelligent refusal.</p><div class="quote">“A great RAG answer is not only relevant. It is inspectable.”</div></div><div><ul class="checklist"><li>Answers only from the two supplied workbooks</li><li>Uses a persistent local Qdrant vector database</li><li>Routes single-source and multi-hop questions</li><li>Displays exact source rows for every retrieved card</li><li>Refuses unsupported questions instead of hallucinating</li></ul><aside class="scope-note"><strong>One honest limitation, handled on purpose.</strong>The cricket workbook has no Haryana attribute or Haryana player record. SportScout flags the suggested Haryana comparison as a source gap instead of pretending it knows the answer.</aside></div></div></section>
+  <section class="closing"><div class="shell"><h2>Make the route part of the demo.</h2><p>Ask a question, follow the agent's visible plan, and inspect the exact evidence it used.</p></div></section>
+  <div class="shell"><footer><span>Built for CSI Build with RAG · PS-7</span><span>Cricket + Indian Olympics source cards</span></footer></div>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var theme = document.querySelector('.theme');
+      var form = document.getElementById('question-form');
+      var input = document.getElementById('question');
+      var button = document.getElementById('ask-button');
+      var loading = document.getElementById('loading');
+      var results = document.getElementById('results');
+      var count = document.getElementById('source-count');
+      var mode = document.getElementById('mode');
+      function setTheme(value) { root.setAttribute('data-theme', value); theme.setAttribute('aria-pressed', String(value === 'dark')); theme.textContent = value === 'dark' ? '☀' : '◐'; }
+      try { var saved = localStorage.getItem('sportscout-theme'); if (saved === 'light' || saved === 'dark') setTheme(saved); } catch (error) {}
+      theme.addEventListener('click', function () { var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; setTheme(next); try { localStorage.setItem('sportscout-theme', next); } catch (error) {} });
+      document.querySelectorAll('.example').forEach(function (example) { example.addEventListener('click', function () { input.value = example.getAttribute('data-question'); input.focus(); }); });
+      function escapeHTML(value) { return String(value || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+      function activeStages(step) { document.querySelectorAll('.run-step').forEach(function (node, index) { node.classList.toggle('active', index === step); node.classList.toggle('done', index < step); }); }
+      function renderEvidence(card, index) {
+        var facts = card.facts.map(function (fact) { return '<li><b>' + escapeHTML(fact.label) + ':</b> ' + escapeHTML(fact.value) + '</li>'; }).join('');
+        var note = card.background ? '<p class="micro">' + escapeHTML(card.background) + '</p>' : '';
+        return '<article class="evidence-card ' + escapeHTML(card.dataset) + '" style="animation-delay:' + Math.min(index * 0.06, .36) + 's"><h3>' + escapeHTML(card.name) + '</h3><ul class="fact-list">' + facts + '</ul>' + note + '<div class="citation">[' + escapeHTML(card.id) + '] ' + escapeHTML(card.citation) + '</div></article>';
+      }
+      function answerHTML(value) { return escapeHTML(value).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>'); }
+      function renderResult(data) {
+        var plan = data.plan;
+        var label = plan.route === 'both' ? 'Dual-index mission' : plan.route === 'cricket' ? 'Cricket index' : plan.route === 'olympics' ? 'Olympics index' : 'No source available';
+        var evidence = data.evidence || [];
+        var evidenceHTML = evidence.length ? '<div class="evidence-title"><h3>Evidence cards</h3><p>Every card maps to an exact source row.</p></div><div class="evidence-grid">' + evidence.map(renderEvidence).join('') + '</div>' : '';
+        var warning = data.source_gap ? '<div class="empty">Source gap detected: ' + escapeHTML(data.source_gap) + '.</div>' : '';
+        results.innerHTML = '<div class="route-summary"><span class="route-label">' + escapeHTML(label) + '</span><p>' + escapeHTML(plan.reason) + '</p><small>ROUTER: ' + escapeHTML(plan.router) + ' · TOOLS: ' + (plan.datasets.length ? escapeHTML(plan.datasets.join(' + ')) : 'none') + '</small></div><div class="answer-box"><div class="answer-meta"><span>GROUNDED RESPONSE</span><span>' + escapeHTML(data.generation) + '</span></div><div class="answer-copy">' + answerHTML(data.answer) + '</div></div>' + warning + evidenceHTML;
+        results.classList.remove('hidden');
+        count.textContent = data.stats.source_cards;
+        mode.textContent = data.generation;
+      }
+      function renderError(message) { results.innerHTML = '<div class="empty">The agent could not start: ' + escapeHTML(message) + '</div>'; results.classList.remove('hidden'); }
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var question = input.value.trim();
+        if (!question) return;
+        results.classList.add('hidden'); loading.classList.remove('hidden'); button.disabled = true; button.textContent = 'Routing…'; activeStages(0);
+        var timerOne = setTimeout(function () { activeStages(1); }, 260);
+        var timerTwo = setTimeout(function () { activeStages(2); }, 570);
+        try {
+          var response = await fetch('/api/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({question:question,top_k:4}) });
+          var payload = await response.json();
+          if (!response.ok) throw new Error(payload.detail || 'Unexpected server response');
+          clearTimeout(timerOne); clearTimeout(timerTwo); activeStages(3); renderResult(payload);
+        } catch (error) { clearTimeout(timerOne); clearTimeout(timerTwo); renderError(error.message || 'Unexpected error'); }
+        finally { setTimeout(function () { loading.classList.add('hidden'); }, 350); button.disabled = false; button.innerHTML = 'Run the route <span aria-hidden="true">→</span>'; }
+      });
+    }());
+  </script>
+</body>
+</html>
